@@ -6,6 +6,7 @@ from config import Config
 from database import (
     actualizar_producto,
     crear_producto,
+    eliminar_producto,
     obtener_producto_por_id,
     obtener_productos,
     verificar_conexion,
@@ -125,6 +126,20 @@ def editar_producto(producto_id):
     return render_template(
         "productos_editar.html", valores=valores, producto_id=producto_id
     )
+
+
+@app.route("/productos/<int:producto_id>/eliminar", methods=["POST"])
+def eliminar_producto_ruta(producto_id):
+    exito, resultado = eliminar_producto(producto_id)
+
+    if exito:
+        flash("Producto eliminado correctamente.", "exito")
+    elif resultado == "not_found":
+        flash("El producto solicitado no existe.", "error")
+    else:
+        flash("No fue posible eliminar el producto.", "error")
+
+    return redirect(url_for("listar_productos"))
 
 
 @app.errorhandler(404)
