@@ -15,6 +15,13 @@
         </nav>
     </header>
     <main class="contenido">
+        {% with mensajes = get_flashed_messages(with_categories=true) %}
+            {% if mensajes %}
+                {% for categoria, mensaje in mensajes %}
+                    <p class="mensaje-flash mensaje-flash-{{ categoria }}">{{ mensaje }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
         {% block contenido %}{% endblock %}
     </main>
 </body>
