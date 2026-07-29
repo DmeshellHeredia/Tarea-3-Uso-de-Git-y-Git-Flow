@@ -8,11 +8,13 @@ Aplicación web sencilla construida con Flask que permite gestionar un catálogo
 
 ## Funcionalidades
 
-- Registro de productos.
-- Listado de productos.
-- Actualización de productos.
-- Eliminación de productos.
-- Validación de datos obligatorios.
+- Listar productos.
+- Registrar productos.
+- Editar productos.
+- Eliminar productos mediante una solicitud POST con confirmación previa.
+- Validar nombre, precio, cantidad y categoría.
+- Mostrar mensajes claros de éxito y de error.
+- Conectarse a MySQL mediante variables de entorno.
 
 ## Tecnologías utilizadas
 
@@ -99,6 +101,7 @@ Tarea-3-Uso-de-Git-y-Git-Flow/
 ├── app.py
 ├── config.py
 ├── database.py
+├── validators.py
 ├── requirements.txt
 ├── .env.example
 ├── .gitignore
@@ -108,6 +111,9 @@ Tarea-3-Uso-de-Git-y-Git-Flow/
 ├── templates/
 │   ├── base.html
 │   ├── index.html
+│   ├── productos.html
+│   ├── productos_nuevo.html
+│   ├── productos_editar.html
 │   ├── 404.html
 │   └── 500.html
 └── static/
@@ -117,16 +123,20 @@ Tarea-3-Uso-de-Git-y-Git-Flow/
 
 ## Flujo de trabajo con Git Flow
 
-Este proyecto se desarrolla aplicando Git Flow, con las siguientes ramas principales:
+Este proyecto se desarrolló aplicando la metodología Git Flow, con las siguientes ramas principales:
 
-- `main`: contiene la versión estable del proyecto.
-- `dev`: integra las funcionalidades en desarrollo.
-- `qa`: rama de control de calidad previa a la integración final.
+- `main`: contiene la versión final del proyecto.
+- `dev`: integra el desarrollo de las funcionalidades.
+- `qa`: contiene la versión destinada a comprobación previa a producción.
 
-Ramas de funcionalidad planificadas:
+Cada funcionalidad se desarrolló en una rama independiente, ya completada e integrada:
 
 - `feature/list-products`
 - `feature/create-product`
 - `feature/update-product`
 - `feature/delete-product`
 - `feature/product-validation`
+
+## Pull Requests
+
+Cada una de las cinco ramas funcionales fue integrada mediante Pull Requests hacia `dev`, `qa` y `main`.
