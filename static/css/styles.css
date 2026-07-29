@@ -124,6 +124,12 @@ body {
     border-radius: 4px;
 }
 
+.mensaje-error-campo {
+    color: #b02a37;
+    font-size: 0.85rem;
+    margin: 0.3rem 0 0 0;
+}
+
 .acciones-formulario {
     display: flex;
     align-items: center;
