@@ -1,5 +1,3 @@
-from decimal import Decimal, InvalidOperation
-
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 from config import Config
@@ -11,6 +9,7 @@ from database import (
     obtener_productos,
     verificar_conexion,
 )
+from validators import validar_datos_producto
 
 app = Flask(__name__)
 app.secret_key = Config.SECRET_KEY
@@ -33,36 +32,30 @@ def listar_productos():
 @app.route("/productos/nuevo", methods=["GET", "POST"])
 def registrar_producto():
     valores = {"nombre": "", "precio": "", "cantidad": "", "categoria": ""}
+    errores = {}
 
     if request.method == "POST":
-        valores["nombre"] = request.form.get("nombre", "").strip()
-        valores["precio"] = request.form.get("precio", "").strip()
-        valores["cantidad"] = request.form.get("cantidad", "").strip()
-        valores["categoria"] = request.form.get("categoria", "").strip()
+        valores["nombre"] = request.form.get("nombre", "")
+        valores["precio"] = request.form.get("precio", "")
+        valores["cantidad"] = request.form.get("cantidad", "")
+        valores["categoria"] = request.form.get("categoria", "")
 
-        mensaje_error = "No fue posible registrar el producto. Revisa los datos ingresados."
+        datos_limpios, errores = validar_datos_producto(valores)
 
-        if not all(valores.values()):
-            flash(mensaje_error, "error")
-            return render_template("productos_nuevo.html", valores=valores)
+        if not errores:
+            exito, error_creacion = crear_producto(
+                datos_limpios["nombre"],
+                datos_limpios["precio"],
+                datos_limpios["cantidad"],
+                datos_limpios["categoria"],
+            )
+            if exito:
+                flash("Producto registrado correctamente.", "exito")
+                return redirect(url_for("listar_productos"))
 
-        try:
-            precio = Decimal(valores["precio"])
-            cantidad = int(valores["cantidad"])
-        except (InvalidOperation, ValueError):
-            flash(mensaje_error, "error")
-            return render_template("productos_nuevo.html", valores=valores)
+            flash(error_creacion, "error")
 
-        exito, error_creacion = crear_producto(
-            valores["nombre"], precio, cantidad, valores["categoria"]
-        )
-        if exito:
-            flash("Producto registrado correctamente.", "exito")
-            return redirect(url_for("listar_productos"))
-
-        flash(error_creacion, "error")
-
-    return render_template("productos_nuevo.html", valores=valores)
+    return render_template("productos_nuevo.html", valores=valores, errores=errores)
 
 
 @app.route("/productos/<int:producto_id>/editar", methods=["GET", "POST"])
@@ -83,48 +76,45 @@ def editar_producto(producto_id):
         "cantidad": str(producto["cantidad"]),
         "categoria": producto["categoria"],
     }
+    errores = {}
 
     if request.method == "POST":
-        valores["nombre"] = request.form.get("nombre", "").strip()
-        valores["precio"] = request.form.get("precio", "").strip()
-        valores["cantidad"] = request.form.get("cantidad", "").strip()
-        valores["categoria"] = request.form.get("categoria", "").strip()
+        valores["nombre"] = request.form.get("nombre", "")
+        valores["precio"] = request.form.get("precio", "")
+        valores["cantidad"] = request.form.get("cantidad", "")
+        valores["categoria"] = request.form.get("categoria", "")
 
-        mensaje_error = "No fue posible actualizar el producto. Revisa los datos ingresados."
+        datos_limpios, errores = validar_datos_producto(valores)
 
-        if not all(valores.values()):
-            flash(mensaje_error, "error")
-            return render_template(
-                "productos_editar.html", valores=valores, producto_id=producto_id
+        if not errores:
+            exito, resultado = actualizar_producto(
+                producto_id,
+                datos_limpios["nombre"],
+                datos_limpios["precio"],
+                datos_limpios["cantidad"],
+                datos_limpios["categoria"],
             )
+            if exito:
+                if resultado == "unchanged":
+                    flash("No se realizaron cambios en el producto.", "exito")
+                else:
+                    flash("Producto actualizado correctamente.", "exito")
+                return redirect(url_for("listar_productos"))
 
-        try:
-            precio = Decimal(valores["precio"])
-            cantidad = int(valores["cantidad"])
-        except (InvalidOperation, ValueError):
-            flash(mensaje_error, "error")
-            return render_template(
-                "productos_editar.html", valores=valores, producto_id=producto_id
+            if resultado == "not_found":
+                flash("El producto solicitado no existe.", "error")
+                return redirect(url_for("listar_productos"))
+
+            flash(
+                "No fue posible actualizar el producto. Revisa los datos ingresados.",
+                "error",
             )
-
-        exito, resultado = actualizar_producto(
-            producto_id, valores["nombre"], precio, cantidad, valores["categoria"]
-        )
-        if exito:
-            if resultado == "unchanged":
-                flash("No se realizaron cambios en el producto.", "exito")
-            else:
-                flash("Producto actualizado correctamente.", "exito")
-            return redirect(url_for("listar_productos"))
-
-        if resultado == "not_found":
-            flash("El producto solicitado no existe.", "error")
-            return redirect(url_for("listar_productos"))
-
-        flash(mensaje_error, "error")
 
     return render_template(
-        "productos_editar.html", valores=valores, producto_id=producto_id
+        "productos_editar.html",
+        valores=valores,
+        producto_id=producto_id,
+        errores=errores,
     )
 
 
