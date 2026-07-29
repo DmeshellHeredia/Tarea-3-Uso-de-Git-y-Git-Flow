@@ -175,3 +175,30 @@ def actualizar_producto(producto_id, nombre, precio, cantidad, categoria):
             cursor.close()
         if conexion is not None and conexion.is_connected():
             conexion.close()
+
+
+def eliminar_producto(producto_id):
+    conexion = None
+    cursor = None
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        cursor.execute(
+            "DELETE FROM productos WHERE id = %s",
+            (producto_id,),
+        )
+        if cursor.rowcount > 0:
+            conexion.commit()
+            return True, None
+
+        conexion.rollback()
+        return False, "not_found"
+    except Error:
+        if conexion is not None:
+            conexion.rollback()
+        return False, "database_error"
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conexion is not None and conexion.is_connected():
+            conexion.close()
