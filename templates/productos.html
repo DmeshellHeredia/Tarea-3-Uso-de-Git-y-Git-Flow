@@ -21,6 +21,7 @@
                     <th>Precio</th>
                     <th>Cantidad</th>
                     <th>Categoría</th>
+                    <th>Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -31,6 +32,7 @@
                     <td>{{ "%.2f"|format(producto.precio) }}</td>
                     <td>{{ producto.cantidad }}</td>
                     <td>{{ producto.categoria }}</td>
+                    <td><a href="{{ url_for('editar_producto', producto_id=producto.id) }}">Editar</a></td>
                 </tr>
                 {% endfor %}
             </tbody>
