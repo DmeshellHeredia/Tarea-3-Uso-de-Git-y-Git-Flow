@@ -35,6 +35,39 @@ def verificar_conexion():
             conexion.close()
 
 
+def crear_producto(nombre, precio, cantidad, categoria):
+    conexion = None
+    cursor = None
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        cursor.execute(
+            """
+            INSERT INTO productos (
+                nombre,
+                precio,
+                cantidad,
+                categoria
+            )
+            VALUES (%s, %s, %s, %s)
+            """,
+            (nombre, precio, cantidad, categoria),
+        )
+        conexion.commit()
+        return True, None
+    except Error:
+        if conexion is not None:
+            conexion.rollback()
+        return False, (
+            "No fue posible registrar el producto. Revisa los datos ingresados."
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conexion is not None and conexion.is_connected():
+            conexion.close()
+
+
 def obtener_productos():
     conexion = None
     cursor = None

@@ -5,6 +5,8 @@
 {% block contenido %}
 <h2>Listado de productos</h2>
 
+<a class="enlace-agregar" href="{{ url_for('registrar_producto') }}">Agregar producto</a>
+
 {% if error %}
     <p class="mensaje-error">{{ error }}</p>
 {% elif not productos %}
