@@ -32,7 +32,12 @@
                     <td>{{ "%.2f"|format(producto.precio) }}</td>
                     <td>{{ producto.cantidad }}</td>
                     <td>{{ producto.categoria }}</td>
-                    <td><a href="{{ url_for('editar_producto', producto_id=producto.id) }}">Editar</a></td>
+                    <td class="celda-acciones">
+                        <a href="{{ url_for('editar_producto', producto_id=producto.id) }}">Editar</a>
+                        <form class="formulario-eliminar" method="post" action="{{ url_for('eliminar_producto_ruta', producto_id=producto.id) }}" onsubmit="return confirm('Esta seguro de que desea eliminar este producto?');">
+                            <button type="submit" class="boton-eliminar">Eliminar</button>
+                        </form>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>
