@@ -3,7 +3,13 @@ from decimal import Decimal, InvalidOperation
 from flask import Flask, flash, redirect, render_template, request, url_for
 
 from config import Config
-from database import crear_producto, obtener_productos, verificar_conexion
+from database import (
+    actualizar_producto,
+    crear_producto,
+    obtener_producto_por_id,
+    obtener_productos,
+    verificar_conexion,
+)
 
 app = Flask(__name__)
 app.secret_key = Config.SECRET_KEY
@@ -56,6 +62,69 @@ def registrar_producto():
         flash(error_creacion, "error")
 
     return render_template("productos_nuevo.html", valores=valores)
+
+
+@app.route("/productos/<int:producto_id>/editar", methods=["GET", "POST"])
+def editar_producto(producto_id):
+    producto, error = obtener_producto_por_id(producto_id)
+
+    if error:
+        flash(error, "error")
+        return redirect(url_for("listar_productos"))
+
+    if producto is None:
+        flash("El producto solicitado no existe.", "error")
+        return redirect(url_for("listar_productos"))
+
+    valores = {
+        "nombre": producto["nombre"],
+        "precio": str(producto["precio"]),
+        "cantidad": str(producto["cantidad"]),
+        "categoria": producto["categoria"],
+    }
+
+    if request.method == "POST":
+        valores["nombre"] = request.form.get("nombre", "").strip()
+        valores["precio"] = request.form.get("precio", "").strip()
+        valores["cantidad"] = request.form.get("cantidad", "").strip()
+        valores["categoria"] = request.form.get("categoria", "").strip()
+
+        mensaje_error = "No fue posible actualizar el producto. Revisa los datos ingresados."
+
+        if not all(valores.values()):
+            flash(mensaje_error, "error")
+            return render_template(
+                "productos_editar.html", valores=valores, producto_id=producto_id
+            )
+
+        try:
+            precio = Decimal(valores["precio"])
+            cantidad = int(valores["cantidad"])
+        except (InvalidOperation, ValueError):
+            flash(mensaje_error, "error")
+            return render_template(
+                "productos_editar.html", valores=valores, producto_id=producto_id
+            )
+
+        exito, resultado = actualizar_producto(
+            producto_id, valores["nombre"], precio, cantidad, valores["categoria"]
+        )
+        if exito:
+            if resultado == "unchanged":
+                flash("No se realizaron cambios en el producto.", "exito")
+            else:
+                flash("Producto actualizado correctamente.", "exito")
+            return redirect(url_for("listar_productos"))
+
+        if resultado == "not_found":
+            flash("El producto solicitado no existe.", "error")
+            return redirect(url_for("listar_productos"))
+
+        flash(mensaje_error, "error")
+
+    return render_template(
+        "productos_editar.html", valores=valores, producto_id=producto_id
+    )
 
 
 @app.errorhandler(404)
