@@ -100,3 +100,78 @@ def obtener_productos():
             cursor.close()
         if conexion is not None and conexion.is_connected():
             conexion.close()
+
+
+def obtener_producto_por_id(producto_id):
+    conexion = None
+    cursor = None
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT
+                id,
+                nombre,
+                precio,
+                cantidad,
+                categoria,
+                created_at,
+                updated_at
+            FROM productos
+            WHERE id = %s
+            """,
+            (producto_id,),
+        )
+        producto = cursor.fetchone()
+        return producto, None
+    except Error:
+        return None, "No fue posible obtener la información del producto."
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conexion is not None and conexion.is_connected():
+            conexion.close()
+
+
+def actualizar_producto(producto_id, nombre, precio, cantidad, categoria):
+    conexion = None
+    cursor = None
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor()
+        cursor.execute(
+            """
+            UPDATE productos
+            SET
+                nombre = %s,
+                precio = %s,
+                cantidad = %s,
+                categoria = %s
+            WHERE id = %s
+            """,
+            (nombre, precio, cantidad, categoria, producto_id),
+        )
+        if cursor.rowcount > 0:
+            conexion.commit()
+            return True, None
+
+        cursor.execute(
+            "SELECT id FROM productos WHERE id = %s",
+            (producto_id,),
+        )
+        if cursor.fetchone() is not None:
+            conexion.commit()
+            return True, "unchanged"
+
+        conexion.rollback()
+        return False, "not_found"
+    except Error:
+        if conexion is not None:
+            conexion.rollback()
+        return False, "database_error"
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conexion is not None and conexion.is_connected():
+            conexion.close()
