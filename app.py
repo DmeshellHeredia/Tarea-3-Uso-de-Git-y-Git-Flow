@@ -1,7 +1,7 @@
 from flask import Flask, render_template
 
 from config import Config
-from database import verificar_conexion
+from database import obtener_productos, verificar_conexion
 
 app = Flask(__name__)
 app.secret_key = Config.SECRET_KEY
@@ -13,6 +13,12 @@ def inicio():
     return render_template(
         "index.html", conexion_ok=conexion_ok, mensaje_conexion=mensaje_conexion
     )
+
+
+@app.route("/productos", methods=["GET"])
+def listar_productos():
+    productos, error = obtener_productos()
+    return render_template("productos.html", productos=productos, error=error)
 
 
 @app.errorhandler(404)

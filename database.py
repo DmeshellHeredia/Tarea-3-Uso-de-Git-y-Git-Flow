@@ -33,3 +33,37 @@ def verificar_conexion():
             cursor.close()
         if conexion is not None and conexion.is_connected():
             conexion.close()
+
+
+def obtener_productos():
+    conexion = None
+    cursor = None
+    try:
+        conexion = obtener_conexion()
+        cursor = conexion.cursor(dictionary=True)
+        cursor.execute(
+            """
+            SELECT
+                id,
+                nombre,
+                precio,
+                cantidad,
+                categoria,
+                created_at,
+                updated_at
+            FROM productos
+            ORDER BY id ASC
+            """
+        )
+        productos = cursor.fetchall()
+        return productos, None
+    except Error:
+        return [], (
+            "No se pudo obtener el listado de productos. Verifica que MySQL "
+            "esté disponible e inténtalo nuevamente."
+        )
+    finally:
+        if cursor is not None:
+            cursor.close()
+        if conexion is not None and conexion.is_connected():
+            conexion.close()
